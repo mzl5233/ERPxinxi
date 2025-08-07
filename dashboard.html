@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OZON数据分析面板</title>
+    <link rel="stylesheet" href="dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <header class="dashboard-header">
+            <h1>OZON数据分析面板</h1>
+            <div class="header-controls">
+                <button id="refreshData" class="btn-primary">刷新数据</button>
+                <button id="exportDashboard" class="btn-secondary">导出报告</button>
+                <select id="analysisType" class="analysis-select">
+                    <option value="sales">销售分析</option>
+                    <option value="products">商品分析</option>
+                    <option value="orders">订单分析</option>
+                    <option value="revenue">收入分析</option>
+                </select>
+            </div>
+        </header>
+
+        <div class="dashboard-content">
+            <!-- 概览卡片 -->
+            <div class="overview-cards">
+                <div class="card" id="totalSalesCard">
+                    <div class="card-icon">📊</div>
+                    <div class="card-content">
+                        <h3>总销售额</h3>
+                        <div class="card-value" id="totalSalesValue">--</div>
+                        <div class="card-change" id="totalSalesChange">--</div>
+                    </div>
+                </div>
+
+                <div class="card" id="totalOrdersCard">
+                    <div class="card-icon">🛒</div>
+                    <div class="card-content">
+                        <h3>总订单数</h3>
+                        <div class="card-value" id="totalOrdersValue">--</div>
+                        <div class="card-change" id="totalOrdersChange">--</div>
+                    </div>
+                </div>
+
+                <div class="card" id="avgOrderValueCard">
+                    <div class="card-icon">💰</div>
+                    <div class="card-content">
+                        <h3>平均订单价值</h3>
+                        <div class="card-value" id="avgOrderValue">--</div>
+                        <div class="card-change" id="avgOrderValueChange">--</div>
+                    </div>
+                </div>
+
+                <div class="card" id="totalProductsCard">
+                    <div class="card-icon">📦</div>
+                    <div class="card-content">
+                        <h3>商品总数</h3>
+                        <div class="card-value" id="totalProductsValue">--</div>
+                        <div class="card-change" id="totalProductsChange">--</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 图表区域 -->
+            <div class="charts-section">
+                <div class="chart-container">
+                    <h3>销售趋势</h3>
+                    <canvas id="salesTrendChart"></canvas>
+                </div>
+
+                <div class="chart-container">
+                    <h3>类别分布</h3>
+                    <canvas id="categoryChart"></canvas>
+                </div>
+
+                <div class="chart-container">
+                    <h3>热销商品</h3>
+                    <canvas id="topProductsChart"></canvas>
+                </div>
+
+                <div class="chart-container">
+                    <h3>收入分析</h3>
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+
+            <!-- 详细数据表格 -->
+            <div class="data-table-section">
+                <h3>详细数据</h3>
+                <div class="table-container">
+                    <table id="dataTable">
+                        <thead>
+                            <tr>
+                                <th>日期</th>
+                                <th>销售额</th>
+                                <th>订单数</th>
+                                <th>商品数</th>
+                                <th>平均订单价值</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dataTableBody">
+                            <!-- 数据将通过JavaScript动态填充 -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 分析洞察 -->
+            <div class="insights-section">
+                <h3>数据洞察</h3>
+                <div class="insights-grid" id="insightsGrid">
+                    <!-- 洞察内容将通过JavaScript动态生成 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 加载状态 -->
+        <div id="loadingOverlay" class="loading-overlay">
+            <div class="loading-spinner"></div>
+            <p>正在加载数据...</p>
+        </div>
+    </div>
+
+    <script src="dashboard.js"></script>
+</body>
+</html> 

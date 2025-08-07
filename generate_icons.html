@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>生成OZON插件图标</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .icon-preview {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        .icon-item {
+            text-align: center;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #f9f9f9;
+        }
+        .icon-item canvas {
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .download-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 14px;
+        }
+        .download-btn:hover {
+            background: #5a6fd8;
+        }
+        .instructions {
+            background: #e8f4fd;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        .instructions h3 {
+            color: #2c5aa0;
+            margin-top: 0;
+        }
+        .instructions ol {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        .instructions li {
+            margin: 8px 0;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>OZON数据分析助手 - 图标生成器</h1>
+        
+        <div class="icon-preview" id="iconPreview">
+            <!-- 图标预览将在这里生成 -->
+        </div>
+        
+        <div class="instructions">
+            <h3>使用说明：</h3>
+            <ol>
+                <li>点击下方的下载按钮生成不同尺寸的图标</li>
+                <li>将下载的PNG文件重命名为对应的文件名：
+                    <ul>
+                        <li><code>icon16.png</code> - 16x16像素</li>
+                        <li><code>icon48.png</code> - 48x48像素</li>
+                        <li><code>icon128.png</code> - 128x128像素</li>
+                    </ul>
+                </li>
+                <li>将图标文件放入 <code>icons/</code> 文件夹中</li>
+                <li>确保 <code>manifest.json</code> 中的图标路径正确</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        // SVG图标数据
+        const svgData = `
+        <svg width="128" height="128" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+                    <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+                </linearGradient>
+            </defs>
+            
+            <circle cx="64" cy="64" r="60" fill="url(#grad1)" stroke="#fff" stroke-width="4"/>
+            
+            <g fill="#fff">
+                <rect x="30" y="80" width="8" height="25" rx="2"/>
+                <rect x="45" y="70" width="8" height="35" rx="2"/>
+                <rect x="60" y="60" width="8" height="45" rx="2"/>
+                <rect x="75" y="50" width="8" height="55" rx="2"/>
+                <rect x="90" y="75" width="8" height="30" rx="2"/>
+                
+                <path d="M25 85 L40 75 L55 65 L70 55 L85 70 L100 80" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                
+                <circle cx="40" cy="75" r="3" fill="#fff"/>
+                <circle cx="55" cy="65" r="3" fill="#fff"/>
+                <circle cx="70" cy="55" r="3" fill="#fff"/>
+                <circle cx="85" cy="70" r="3" fill="#fff"/>
+            </g>
+            
+            <text x="64" y="110" text-anchor="middle" fill="#fff" font-family="Arial, sans-serif" font-size="12" font-weight="bold">OZON</text>
+        </svg>`;
+
+        // 图标尺寸
+        const sizes = [16, 48, 128];
+
+        // 生成图标预览和下载按钮
+        function generateIcons() {
+            const preview = document.getElementById('iconPreview');
+            preview.innerHTML = '';
+
+            sizes.forEach(size => {
+                const iconItem = document.createElement('div');
+                iconItem.className = 'icon-item';
+
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                canvas.style.width = size + 'px';
+                canvas.style.height = size + 'px';
+
+                const downloadBtn = document.createElement('button');
+                downloadBtn.className = 'download-btn';
+                downloadBtn.textContent = `下载 ${size}x${size}`;
+                downloadBtn.onclick = () => downloadIcon(size);
+
+                iconItem.appendChild(canvas);
+                iconItem.appendChild(document.createElement('br'));
+                iconItem.appendChild(downloadBtn);
+
+                preview.appendChild(iconItem);
+
+                // 渲染SVG到Canvas
+                renderSVGToCanvas(svgData, canvas, size);
+            });
+        }
+
+        // 将SVG渲染到Canvas
+        function renderSVGToCanvas(svgString, canvas, size) {
+            const ctx = canvas.getContext('2d');
+            const img = new Image();
+            
+            // 创建Blob URL
+            const blob = new Blob([svgString], { type: 'image/svg+xml' });
+            const url = URL.createObjectURL(blob);
+            
+            img.onload = function() {
+                ctx.drawImage(img, 0, 0, size, size);
+                URL.revokeObjectURL(url);
+            };
+            
+            img.src = url;
+        }
+
+        // 下载图标
+        function downloadIcon(size) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            
+            renderSVGToCanvas(svgData, canvas, size);
+            
+            setTimeout(() => {
+                const link = document.createElement('a');
+                link.download = `icon${size}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            }, 100);
+        }
+
+        // 页面加载完成后生成图标
+        window.onload = generateIcons;
+    </script>
+</body>
+</html> 

@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OZON数据分析插件 - 测试页面</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2d3748;
+            margin-bottom: 30px;
+            font-size: 28px;
+            font-weight: 700;
+        }
+        
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            background: #f8fafc;
+        }
+        
+        .test-section h2 {
+            color: #4a5568;
+            margin-bottom: 15px;
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .test-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .test-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .status {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 6px;
+            font-weight: 500;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .mock-data {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>OZON数据分析插件 - 功能测试</h1>
+        
+        <div class="test-section">
+            <h2>🔧 API配置测试</h2>
+            <p>测试API配置是否正确保存和读取</p>
+            <button class="test-button" onclick="testApiConfig()">测试API配置</button>
+            <div id="apiConfigStatus" class="status" style="display: none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>📊 数据分析测试</h2>
+            <p>测试各种数据分析功能（使用模拟数据）</p>
+            <button class="test-button" onclick="testSalesAnalysis()">销售分析</button>
+            <button class="test-button" onclick="testProductAnalysis()">商品分析</button>
+            <button class="test-button" onclick="testOrderAnalysis()">订单分析</button>
+            <button class="test-button" onclick="testRevenueAnalysis()">收入分析</button>
+            <div id="analysisStatus" class="status" style="display: none;"></div>
+            <div id="analysisData" class="mock-data" style="display: none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>💾 数据存储测试</h2>
+            <p>测试数据存储和读取功能</p>
+            <button class="test-button" onclick="testDataStorage()">测试数据存储</button>
+            <button class="test-button" onclick="testDataRetrieval()">测试数据读取</button>
+            <div id="storageStatus" class="status" style="display: none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>📈 图表渲染测试</h2>
+            <p>测试Chart.js图表渲染功能</p>
+            <button class="test-button" onclick="testChartRendering()">测试图表渲染</button>
+            <div id="chartStatus" class="status" style="display: none;"></div>
+            <canvas id="testChart" width="400" height="200" style="display: none; margin-top: 15px; border: 1px solid #ddd;"></canvas>
+        </div>
+        
+        <div class="test-section">
+            <h2>🎨 界面样式测试</h2>
+            <p>测试界面样式和响应式设计</p>
+            <button class="test-button" onclick="testUI()">测试界面</button>
+            <div id="uiStatus" class="status" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // 模拟Chrome API
+        if (typeof chrome === 'undefined') {
+            window.chrome = {
+                storage: {
+                    sync: {
+                        get: async (keys) => {
+                            console.log('模拟获取配置:', keys);
+                            return {
+                                ozonClientId: 'test-client-id',
+                                ozonApiKey: 'test-api-key'
+                            };
+                        },
+                        set: async (data) => {
+                            console.log('模拟保存配置:', data);
+                            return Promise.resolve();
+                        }
+                    },
+                    local: {
+                        get: async (keys) => {
+                            console.log('模拟获取本地数据:', keys);
+                            return {
+                                salesAnalysis: generateMockSalesData(),
+                                productAnalysis: generateMockProductData(),
+                                orderAnalysis: generateMockOrderData(),
+                                revenueAnalysis: generateMockRevenueData()
+                            };
+                        },
+                        set: async (data) => {
+                            console.log('模拟保存本地数据:', data);
+                            return Promise.resolve();
+                        }
+                    }
+                },
+                runtime: {
+                    sendMessage: async (message) => {
+                        console.log('模拟发送消息:', message);
+                        return { success: true, data: generateMockData(message.action) };
+                    },
+                    getURL: (path) => {
+                        return `chrome-extension://test/${path}`;
+                    }
+                }
+            };
+        }
+
+        function showStatus(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.className = `status ${type}`;
+            element.style.display = 'block';
+            
+            setTimeout(() => {
+                element.style.display = 'none';
+            }, 5000);
+        }
+
+        async function testApiConfig() {
+            try {
+                const result = await chrome.storage.sync.get(['ozonClientId', 'ozonApiKey']);
+                if (result.ozonClientId && result.ozonApiKey) {
+                    showStatus('apiConfigStatus', '✅ API配置测试成功！配置已保存', 'success');
+                } else {
+                    showStatus('apiConfigStatus', '⚠️ API配置为空，请先配置', 'info');
+                }
+            } catch (error) {
+                showStatus('apiConfigStatus', `❌ API配置测试失败: ${error.message}`, 'error');
+            }
+        }
+
+        async function testSalesAnalysis() {
+            try {
+                const response = await chrome.runtime.sendMessage({
+                    action: 'analyzeSales',
+                    config: { clientId: 'test', apiKey: 'test' }
+                });
+                
+                if (response.success) {
+                    showStatus('analysisStatus', '✅ 销售分析测试成功！', 'success');
+                    document.getElementById('analysisData').textContent = JSON.stringify(response.data, null, 2);
+                    document.getElementById('analysisData').style.display = 'block';
+                } else {
+                    showStatus('analysisStatus', `❌ 销售分析测试失败: ${response.error}`, 'error');
+                }
+            } catch (error) {
+                showStatus('analysisStatus', `❌ 销售分析测试失败: ${error.message}`, 'error');
+            }
+        }
+
+        async function testProductAnalysis() {
+            try {
+                const response = await chrome.runtime.sendMessage({
+                    action: 'analyzeProducts',
+                    config: { clientId: 'test', apiKey: 'test' }
+                });
+                
+                if (response.success) {
+                    showStatus('analysisStatus', '✅ 商品分析测试成功！', 'success');
+                    document.getElementById('analysisData').textContent = JSON.stringify(response.data, null, 2);
+                    document.getElementById('analysisData').style.display = 'block';
+                } else {
+                    showStatus('analysisStatus', `❌ 商品分析测试失败: ${response.error}`, 'error');
+                }
+            } catch (error) {
+                showStatus('analysisStatus', `❌ 商品分析测试失败: ${error.message}`, 'error');
+            }
+        }
+
+        async function testOrderAnalysis() {
+            try {
+                const response = await chrome.runtime.sendMessage({
+                    action: 'analyzeOrders',
+                    config: { clientId: 'test', apiKey: 'test' }
+                });
+                
+                if (response.success) {
+                    showStatus('analysisStatus', '✅ 订单分析测试成功！', 'success');
+                    document.getElementById('analysisData').textContent = JSON.stringify(response.data, null, 2);
+                    document.getElementById('analysisData').style.display = 'block';
+                } else {
+                    showStatus('analysisStatus', `❌ 订单分析测试失败: ${response.error}`, 'error');
+                }
+            } catch (error) {
+                showStatus('analysisStatus', `❌ 订单分析测试失败: ${error.message}`, 'error');
+            }
+        }
+
+        async function testRevenueAnalysis() {
+            try {
+                const response = await chrome.runtime.sendMessage({
+                    action: 'analyzeRevenue',
+                    config: { clientId: 'test', apiKey: 'test' }
+                });
+                
+                if (response.success) {
+                    showStatus('analysisStatus', '✅ 收入分析测试成功！', 'success');
+                    document.getElementById('analysisData').textContent = JSON.stringify(response.data, null, 2);
+                    document.getElementById('analysisData').style.display = 'block';
+                } else {
+                    showStatus('analysisStatus', `❌ 收入分析测试失败: ${response.error}`, 'error');
+                }
+            } catch (error) {
+                showStatus('analysisStatus', `❌ 收入分析测试失败: ${error.message}`, 'error');
+            }
+        }
+
+        async function testDataStorage() {
+            try {
+                const testData = { test: 'data', timestamp: Date.now() };
+                await chrome.storage.local.set(testData);
+                showStatus('storageStatus', '✅ 数据存储测试成功！', 'success');
+            } catch (error) {
+                showStatus('storageStatus', `❌ 数据存储测试失败: ${error.message}`, 'error');
+            }
+        }
+
+        async function testDataRetrieval() {
+            try {
+                const result = await chrome.storage.local.get(['salesAnalysis', 'productAnalysis']);
+                if (result.salesAnalysis || result.productAnalysis) {
+                    showStatus('storageStatus', '✅ 数据读取测试成功！', 'success');
+                } else {
+                    showStatus('storageStatus', '⚠️ 没有找到存储的数据', 'info');
+                }
+            } catch (error) {
+                showStatus('storageStatus', `❌ 数据读取测试失败: ${error.message}`, 'error');
+            }
+        }
+
+        function testChartRendering() {
+            try {
+                const canvas = document.getElementById('testChart');
+                canvas.style.display = 'block';
+                
+                const ctx = canvas.getContext('2d');
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['1月', '2月', '3月', '4月', '5月', '6月'],
+                        datasets: [{
+                            label: '测试数据',
+                            data: [12, 19, 3, 5, 2, 3],
+                            borderColor: '#667eea',
+                            backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: '测试图表'
+                            }
+                        }
+                    }
+                });
+                
+                showStatus('chartStatus', '✅ 图表渲染测试成功！', 'success');
+            } catch (error) {
+                showStatus('chartStatus', `❌ 图表渲染测试失败: ${error.message}`, 'error');
+            }
+        }
+
+        function testUI() {
+            // 测试响应式设计
+            const isMobile = window.innerWidth <= 768;
+            const isTablet = window.innerWidth <= 1024;
+            
+            let message = '✅ 界面测试成功！';
+            if (isMobile) {
+                message += ' (移动端视图)';
+            } else if (isTablet) {
+                message += ' (平板视图)';
+            } else {
+                message += ' (桌面视图)';
+            }
+            
+            showStatus('uiStatus', message, 'success');
+        }
+
+        // 生成模拟数据
+        function generateMockSalesData() {
+            return {
+                totalSales: 2500,
+                totalRevenue: 125000,
+                averageOrderValue: 50,
+                topProducts: [
+                    { productId: 'P001', quantity: 150 },
+                    { productId: 'P002', quantity: 120 },
+                    { productId: 'P003', quantity: 100 }
+                ],
+                dailySales: {
+                    '2024-01-01': 80,
+                    '2024-01-02': 95,
+                    '2024-01-03': 120
+                },
+                categoryBreakdown: {
+                    '电子产品': 800,
+                    '服装': 600,
+                    '家居': 400,
+                    '其他': 700
+                }
+            };
+        }
+
+        function generateMockProductData() {
+            return {
+                totalProducts: 150,
+                activeProducts: 120,
+                categoryDistribution: {
+                    '电子产品': 45,
+                    '服装': 35,
+                    '家居': 25,
+                    '其他': 45
+                },
+                priceRanges: {
+                    low: 60,
+                    medium: 70,
+                    high: 20
+                },
+                stockStatus: {
+                    inStock: 100,
+                    lowStock: 30,
+                    outOfStock: 20
+                }
+            };
+        }
+
+        function generateMockOrderData() {
+            return {
+                totalOrders: 500,
+                totalRevenue: 125000,
+                averageOrderValue: 250,
+                orderStatus: {
+                    '已完成': 400,
+                    '处理中': 80,
+                    '已取消': 20
+                },
+                deliveryMethods: {
+                    '快递': 350,
+                    '自提': 100,
+                    '其他': 50
+                },
+                dailyOrders: {
+                    '2024-01-01': 15,
+                    '2024-01-02': 18,
+                    '2024-01-03': 22
+                }
+            };
+        }
+
+        function generateMockRevenueData() {
+            return {
+                totalRevenue: 125000,
+                averageDailyRevenue: 4167,
+                revenueTrend: [
+                    { date: '2024-01-01', revenue: 3500 },
+                    { date: '2024-01-02', revenue: 4200 },
+                    { date: '2024-01-03', revenue: 3800 }
+                ],
+                topRevenueDays: [
+                    { date: '2024-01-02', revenue: 4200 },
+                    { date: '2024-01-03', revenue: 3800 },
+                    { date: '2024-01-01', revenue: 3500 }
+                ],
+                revenueByCategory: {
+                    '电子产品': 50000,
+                    '服装': 35000,
+                    '家居': 25000,
+                    '其他': 15000
+                }
+            };
+        }
+
+        function generateMockData(action) {
+            switch (action) {
+                case 'analyzeSales':
+                    return generateMockSalesData();
+                case 'analyzeProducts':
+                    return generateMockProductData();
+                case 'analyzeOrders':
+                    return generateMockOrderData();
+                case 'analyzeRevenue':
+                    return generateMockRevenueData();
+                default:
+                    return {};
+            }
+        }
+
+        // 页面加载完成后的初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('测试页面加载完成');
+            showStatus('apiConfigStatus', '🚀 测试页面已准备就绪，请开始测试各项功能', 'info');
+        });
+    </script>
+</body>
+</html> 

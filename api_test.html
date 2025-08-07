@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OZON API 测试工具</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2d3748;
+            margin-bottom: 30px;
+            font-size: 28px;
+            font-weight: 700;
+        }
+        
+        .api-config {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .api-config h2 {
+            color: #4a5568;
+            margin-bottom: 20px;
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #374151;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .test-section {
+            margin-bottom: 30px;
+            padding: 25px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            background: #f8fafc;
+        }
+        
+        .test-section h2 {
+            color: #4a5568;
+            margin-bottom: 15px;
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .test-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .test-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .test-button:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .status {
+            margin-top: 15px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .response-data {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+        
+        .api-info {
+            background: #e8f4fd;
+            border: 1px solid #bee5eb;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .api-info h3 {
+            color: #0c5460;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .api-info ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        
+        .api-info li {
+            margin-bottom: 5px;
+            color: #0c5460;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>OZON API 测试工具</h1>
+        
+        <div class="api-info">
+            <h3>📋 API 信息</h3>
+            <ul>
+                <li><strong>基础URL:</strong> https://api-seller.ozon.ru</li>
+                <li><strong>认证方式:</strong> Client-Id + Api-Key</li>
+                <li><strong>请求方法:</strong> POST</li>
+                <li><strong>内容类型:</strong> application/json</li>
+            </ul>
+        </div>
+        
+        <div class="api-config">
+            <h2>🔧 API 配置</h2>
+            <div class="form-group">
+                <label for="clientId">Client ID:</label>
+                <input type="text" id="clientId" placeholder="请输入您的 Client ID">
+            </div>
+            <div class="form-group">
+                <label for="apiKey">API Key:</label>
+                <input type="password" id="apiKey" placeholder="请输入您的 API Key">
+            </div>
+            <button class="test-button" onclick="saveConfig()">保存配置</button>
+            <div id="configStatus" class="status" style="display: none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>📊 销售数据测试</h2>
+            <p>测试获取销售数据 API</p>
+            <button class="test-button" onclick="testSalesAPI()">测试销售数据</button>
+            <div id="salesStatus" class="status" style="display: none;"></div>
+            <div id="salesData" class="response-data" style="display: none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>📦 商品数据测试</h2>
+            <p>测试获取商品列表 API</p>
+            <button class="test-button" onclick="testProductsAPI()">测试商品数据</button>
+            <div id="productsStatus" class="status" style="display: none;"></div>
+            <div id="productsData" class="response-data" style="display: none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>🛒 订单数据测试</h2>
+            <p>测试获取订单数据 API</p>
+            <button class="test-button" onclick="testOrdersAPI()">测试订单数据</button>
+            <div id="ordersStatus" class="status" style="display: none;"></div>
+            <div id="ordersData" class="response-data" style="display: none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>💰 收入数据测试</h2>
+            <p>测试获取收入分析数据 API</p>
+            <button class="test-button" onclick="testRevenueAPI()">测试收入数据</button>
+            <div id="revenueStatus" class="status" style="display: none;"></div>
+            <div id="revenueData" class="response-data" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'https://api-seller.ozon.ru';
+        
+        // 保存配置到本地存储
+        function saveConfig() {
+            const clientId = document.getElementById('clientId').value.trim();
+            const apiKey = document.getElementById('apiKey').value.trim();
+            
+            if (!clientId || !apiKey) {
+                showStatus('configStatus', '请填写完整的API配置信息', 'error');
+                return;
+            }
+            
+            localStorage.setItem('ozonClientId', clientId);
+            localStorage.setItem('ozonApiKey', apiKey);
+            
+            showStatus('configStatus', '✅ API配置保存成功！', 'success');
+        }
+        
+        // 获取配置
+        function getConfig() {
+            const clientId = localStorage.getItem('ozonClientId');
+            const apiKey = localStorage.getItem('ozonApiKey');
+            
+            if (!clientId || !apiKey) {
+                showStatus('configStatus', '⚠️ 请先配置API信息', 'info');
+                return null;
+            }
+            
+            return { clientId, apiKey };
+        }
+        
+        // 显示状态信息
+        function showStatus(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.className = `status ${type}`;
+            element.style.display = 'block';
+            
+            setTimeout(() => {
+                element.style.display = 'none';
+            }, 5000);
+        }
+        
+        // 显示响应数据
+        function showResponseData(elementId, data) {
+            const element = document.getElementById(elementId);
+            element.textContent = JSON.stringify(data, null, 2);
+            element.style.display = 'block';
+        }
+        
+        // 测试销售数据API
+        async function testSalesAPI() {
+            const config = getConfig();
+            if (!config) return;
+            
+            showStatus('salesStatus', '正在测试销售数据API...', 'info');
+            
+            try {
+                const endDate = new Date();
+                const startDate = new Date();
+                startDate.setDate(startDate.getDate() - 30);
+                
+                // 修正销售数据API请求
+                const requestData = {
+                    date_from: startDate.toISOString().split('T')[0],
+                    date_to: endDate.toISOString().split('T')[0],
+                    page: 1,
+                    page_size: 100
+                };
+                
+                console.log('销售数据请求:', {
+                    url: `${API_BASE_URL}/v1/product/sales`,
+                    data: requestData
+                });
+                
+                const response = await fetch(`${API_BASE_URL}/v1/product/sales`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Client-Id': config.clientId,
+                        'Api-Key': config.apiKey
+                    },
+                    body: JSON.stringify(requestData)
+                });
+                
+                console.log('销售数据响应状态:', response.status, response.statusText);
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`HTTP ${response.status}: ${errorText}`);
+                }
+                
+                const data = await response.json();
+                console.log('销售数据响应:', data);
+                
+                showStatus('salesStatus', '✅ 销售数据API测试成功！', 'success');
+                showResponseData('salesData', data);
+                
+            } catch (error) {
+                console.error('销售数据API错误:', error);
+                showStatus('salesStatus', `❌ 销售数据API测试失败: ${error.message}`, 'error');
+                showResponseData('salesData', { error: error.message });
+            }
+        }
+        
+        // 测试商品数据API
+        async function testProductsAPI() {
+            const config = getConfig();
+            if (!config) return;
+            
+            showStatus('productsStatus', '正在测试商品数据API...', 'info');
+            
+            try {
+                const requestData = {
+                    page: 1,
+                    page_size: 100
+                };
+                
+                console.log('商品数据请求:', {
+                    url: `${API_BASE_URL}/v1/product/list`,
+                    data: requestData
+                });
+                
+                const response = await fetch(`${API_BASE_URL}/v1/product/list`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Client-Id': config.clientId,
+                        'Api-Key': config.apiKey
+                    },
+                    body: JSON.stringify(requestData)
+                });
+                
+                console.log('商品数据响应状态:', response.status, response.statusText);
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`HTTP ${response.status}: ${errorText}`);
+                }
+                
+                const data = await response.json();
+                console.log('商品数据响应:', data);
+                
+                showStatus('productsStatus', '✅ 商品数据API测试成功！', 'success');
+                showResponseData('productsData', data);
+                
+            } catch (error) {
+                console.error('商品数据API错误:', error);
+                showStatus('productsStatus', `❌ 商品数据API测试失败: ${error.message}`, 'error');
+                showResponseData('productsData', { error: error.message });
+            }
+        }
+        
+        // 测试订单数据API
+        async function testOrdersAPI() {
+            const config = getConfig();
+            if (!config) return;
+            
+            showStatus('ordersStatus', '正在测试订单数据API...', 'info');
+            
+            try {
+                const endDate = new Date();
+                const startDate = new Date();
+                startDate.setDate(startDate.getDate() - 30);
+                
+                const requestData = {
+                    date_from: startDate.toISOString().split('T')[0],
+                    date_to: endDate.toISOString().split('T')[0],
+                    page: 1,
+                    page_size: 100
+                };
+                
+                console.log('订单数据请求:', {
+                    url: `${API_BASE_URL}/v1/order/list`,
+                    data: requestData
+                });
+                
+                const response = await fetch(`${API_BASE_URL}/v1/order/list`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Client-Id': config.clientId,
+                        'Api-Key': config.apiKey
+                    },
+                    body: JSON.stringify(requestData)
+                });
+                
+                console.log('订单数据响应状态:', response.status, response.statusText);
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`HTTP ${response.status}: ${errorText}`);
+                }
+                
+                const data = await response.json();
+                console.log('订单数据响应:', data);
+                
+                showStatus('ordersStatus', '✅ 订单数据API测试成功！', 'success');
+                showResponseData('ordersData', data);
+                
+            } catch (error) {
+                console.error('订单数据API错误:', error);
+                showStatus('ordersStatus', `❌ 订单数据API测试失败: ${error.message}`, 'error');
+                showResponseData('ordersData', { error: error.message });
+            }
+        }
+        
+        // 测试收入数据API
+        async function testRevenueAPI() {
+            const config = getConfig();
+            if (!config) return;
+            
+            showStatus('revenueStatus', '正在测试收入数据API...', 'info');
+            
+            try {
+                const endDate = new Date();
+                const startDate = new Date();
+                startDate.setDate(startDate.getDate() - 30);
+                
+                // 修正收入分析API请求，添加必需的metrics参数
+                const requestData = {
+                    date_from: startDate.toISOString().split('T')[0],
+                    date_to: endDate.toISOString().split('T')[0],
+                    metrics: [
+                        "revenue",
+                        "orders_count",
+                        "average_order_value"
+                    ],
+                    dimension: ["day"]
+                };
+                
+                console.log('收入数据请求:', {
+                    url: `${API_BASE_URL}/v1/analytics/data`,
+                    data: requestData
+                });
+                
+                const response = await fetch(`${API_BASE_URL}/v1/analytics/data`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Client-Id': config.clientId,
+                        'Api-Key': config.apiKey
+                    },
+                    body: JSON.stringify(requestData)
+                });
+                
+                console.log('收入数据响应状态:', response.status, response.statusText);
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`HTTP ${response.status}: ${errorText}`);
+                }
+                
+                const data = await response.json();
+                console.log('收入数据响应:', data);
+                
+                showStatus('revenueStatus', '✅ 收入数据API测试成功！', 'success');
+                showResponseData('revenueData', data);
+                
+            } catch (error) {
+                console.error('收入数据API错误:', error);
+                showStatus('revenueStatus', `❌ 收入数据API测试失败: ${error.message}`, 'error');
+                showResponseData('revenueData', { error: error.message });
+            }
+        }
+        
+        // 页面加载时恢复配置
+        document.addEventListener('DOMContentLoaded', () => {
+            const clientId = localStorage.getItem('ozonClientId');
+            const apiKey = localStorage.getItem('ozonApiKey');
+            
+            if (clientId) {
+                document.getElementById('clientId').value = clientId;
+            }
+            if (apiKey) {
+                document.getElementById('apiKey').value = apiKey;
+            }
+            
+            console.log('OZON API 测试工具已加载');
+        });
+    </script>
+</body>
+</html> 

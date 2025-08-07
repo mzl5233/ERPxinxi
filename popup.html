@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OZON数据分析助手</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>OZON数据分析助手</h1>
+            <p>专业的OZON平台数据分析工具</p>
+        </header>
+
+        <div class="api-config">
+            <h2>API配置</h2>
+            <div class="form-group">
+                <label for="clientId">Client ID:</label>
+                <input type="text" id="clientId" placeholder="请输入您的Client ID">
+            </div>
+            <div class="form-group">
+                <label for="apiKey">API Key:</label>
+                <input type="password" id="apiKey" placeholder="请输入您的API Key">
+            </div>
+            <button id="saveConfig" class="btn-primary">保存配置</button>
+        </div>
+
+        <div class="features">
+            <h2>数据分析功能</h2>
+            <div class="feature-grid">
+                <button id="salesAnalysis" class="feature-btn">
+                    <span class="icon">📊</span>
+                    <span>销售分析</span>
+                </button>
+                <button id="productAnalysis" class="feature-btn">
+                    <span class="icon">📦</span>
+                    <span>商品分析</span>
+                </button>
+                <button id="orderAnalysis" class="feature-btn">
+                    <span class="icon">🛒</span>
+                    <span>订单分析</span>
+                </button>
+                <button id="revenueAnalysis" class="feature-btn">
+                    <span class="icon">💰</span>
+                    <span>收入分析</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="quick-actions">
+            <h2>快速操作</h2>
+            <button id="openDashboard" class="btn-secondary">打开数据面板</button>
+            <button id="exportData" class="btn-secondary">导出数据</button>
+        </div>
+
+        <div class="status">
+            <div id="statusMessage" class="status-message"></div>
+        </div>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html> 
